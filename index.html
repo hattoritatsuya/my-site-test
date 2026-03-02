@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nanobanana2 gallery</title>
+  <style>
+    :root {
+      --pink: #f7a8d0;
+      --lavender: #c9a8f5;
+      --mint: #a8f0e0;
+      --gold: #ffe066;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: linear-gradient(140deg, #0c0120 0%, #180a40 50%, #091830 100%);
+      min-height: 100vh;
+      font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', 'Helvetica Neue', Arial, sans-serif;
+      color: #fff9fe;
+      overflow-x: hidden;
+    }
+
+    /* 背景の星 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at  7% 12%, rgba(255,255,255,.85) 0%, transparent 100%),
+        radial-gradient(1px 1px at 24% 54%, rgba(255,220,255,.80) 0%, transparent 100%),
+        radial-gradient(2px 2px at 47%  7%, rgba(200,180,255,.90) 0%, transparent 100%),
+        radial-gradient(1px 1px at 67% 76%, rgba(255,255,255,.70) 0%, transparent 100%),
+        radial-gradient(1px 1px at 83% 30%, rgba(255,240,200,.90) 0%, transparent 100%),
+        radial-gradient(2px 2px at 17% 80%, rgba(180,220,255,.80) 0%, transparent 100%),
+        radial-gradient(1px 1px at 57% 40%, rgba(255,255,255,.60) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 66%, rgba(255,200,240,.90) 0%, transparent 100%),
+        radial-gradient(1px 1px at  2% 46%, rgba(220,255,240,.70) 0%, transparent 100%),
+        radial-gradient(2px 2px at 75% 11%, rgba(255,255,200,.80) 0%, transparent 100%),
+        radial-gradient(1px 1px at 37% 27%, rgba(255,255,255,.50) 0%, transparent 100%),
+        radial-gradient(1px 1px at 51% 70%, rgba(255,220,255,.60) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ヘッダー */
+    header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 3rem 1rem 1.5rem;
+    }
+
+    .header-deco {
+      display: block;
+      font-size: 1.6rem;
+      letter-spacing: .45em;
+      margin-bottom: .5rem;
+      animation: glowPulse 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes glowPulse {
+      from { opacity: .5; text-shadow: 0 0 8px #f7a8d0; }
+      to   { opacity: 1;  text-shadow: 0 0 22px #f7a8d0, 0 0 44px #c9a8f5; }
+    }
+
+    h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.7rem, 5.5vw, 3.2rem);
+      font-weight: normal;
+      letter-spacing: .05em;
+      background: linear-gradient(90deg, #f7a8d0, #c9a8f5, #a8f0e0, #ffe066, #f7a8d0);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: rainbow 4.5s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(200,160,255,.7));
+      line-height: 1.3;
+    }
+    @keyframes rainbow {
+      from { background-position: 0%   center; }
+      to   { background-position: 300% center; }
+    }
+
+    .subtitle {
+      margin-top: .7rem;
+      font-size: .8rem;
+      font-weight: 300;
+      color: rgba(255,255,255,.5);
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1.2rem auto 2rem;
+      max-width: 560px;
+      padding: 0 1.5rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(200,160,255,.5), transparent);
+    }
+    .divider span {
+      font-size: .9rem;
+      color: var(--lavender);
+      animation: spin 9s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* メイン */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1rem 5rem;
+    }
+
+    /* ギャラリーカード */
+    .gallery-card {
+      background: rgba(255,255,255,.04);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(200,160,255,.22);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 0 55px rgba(140,70,255,.18), 0 0 110px rgba(140,70,255,.08);
+      transition: transform .4s ease, box-shadow .4s ease;
+    }
+    .gallery-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 75px rgba(175,105,255,.30), 0 0 140px rgba(175,105,255,.12);
+    }
+
+    /* アートワーク */
+    .artwork-wrap {
+      position: relative;
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+    .artwork-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .zoom-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 1.3rem;
+      background: rgba(8,0,25,0);
+      opacity: 0;
+      transition: opacity .3s, background .3s;
+      font-size: .78rem;
+      letter-spacing: .12em;
+      color: rgba(255,255,255,.85);
+      text-shadow: 0 0 10px rgba(200,160,255,.9);
+      pointer-events: none;
+    }
+    .artwork-wrap:hover .zoom-hint {
+      opacity: 1;
+      background: rgba(8,0,25,.18);
+    }
+
+    /* カード情報 */
+    .card-info { padding: 1.4rem 2rem 2rem; }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 10px rgba(255,224,102,.5);
+      margin-bottom: .3rem;
+    }
+    .card-meta {
+      font-size: .76rem;
+      color: rgba(255,255,255,.38);
+      letter-spacing: .08em;
+    }
+    .card-tags {
+      margin-top: .9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem;
+    }
+    .tag {
+      background: rgba(200,160,255,.11);
+      border: 1px solid rgba(200,160,255,.32);
+      border-radius: 100px;
+      padding: .2rem .82rem;
+      font-size: .7rem;
+      color: var(--lavender);
+      letter-spacing: .05em;
+    }
+
+    /* ライトボックス */
+    #lb {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4,0,15,.96);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(12px);
+      cursor: zoom-out;
+      padding: 1rem;
+    }
+    #lb.open { display: flex; }
+    #lb-inner {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 0 90px rgba(180,100,255,.45);
+      animation: popIn .3s ease;
+      cursor: default;
+    }
+    #lb-inner svg { width: 100%; height: auto; max-height: 87vh; display: block; }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.88); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    #lb-close {
+      position: absolute;
+      top: 1rem;
+      right: 1.2rem;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 50%;
+      color: rgba(255,255,255,.85);
+      font-size: 1.4rem;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s, color .2s;
+      line-height: 1;
+    }
+    #lb-close:hover { background: rgba(255,255,255,.22); color: #fff; }
+
+    /* 浮遊する星 */
+    .fs {
+      position: fixed;
+      pointer-events: none;
+      z-index: 5;
+      font-size: .95rem;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(102vh) rotate(0deg);   opacity: 0; }
+      8%   { opacity: .65; }
+      92%  { opacity: .28; }
+      100% { transform: translateY(-8vh)  rotate(360deg); opacity: 0; }
+    }
+
+    /* フッター */
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: .7rem;
+      color: rgba(255,255,255,.22);
+      letter-spacing: .12em;
+    }
+    footer em { color: var(--pink); opacity: .6; font-style: normal; }
+
+    @media (max-width: 600px) {
+      header { padding: 2rem 1rem 1rem; }
+      .card-info { padding: 1rem 1.2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 浮遊する星 -->
+  <div class="fs" style="left: 6%;  animation-duration: 9s;  animation-delay: 0s;">✦</div>
+  <div class="fs" style="left: 20%; animation-duration: 13s; animation-delay: 2.5s;">✧</div>
+  <div class="fs" style="left: 37%; animation-duration: 8s;  animation-delay: 5.5s;">⋆</div>
+  <div class="fs" style="left: 54%; animation-duration: 11s; animation-delay: 1.2s;">✦</div>
+  <div class="fs" style="left: 70%; animation-duration: 7.5s;animation-delay: 3.8s;">✧</div>
+  <div class="fs" style="left: 86%; animation-duration: 10s; animation-delay: 6.5s;">⋆</div>
+
+  <header>
+    <span class="header-deco">✦ ✧ ✦ ✧ ✦</span>
+    <h1>nanobanana2 gallery</h1>
+    <p class="subtitle">AI Generated Artwork Collection</p>
+    <div class="divider"><span>✦</span></div>
+  </header>
+
+  <main>
+    <div class="gallery-card">
+
+      <!-- ─── アートワーク（SVG埋め込み） ─── -->
+      <div class="artwork-wrap" onclick="openLb()">
+        <svg id="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <!-- グラデーション -->
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#03010e"/>
+              <stop offset="42%"  stop-color="#0c0430"/>
+              <stop offset="100%" stop-color="#150845"/>
+            </linearGradient>
+            <radialGradient id="moonHalo" cx=".5" cy=".5" r=".5">
+              <stop offset="0%"   stop-color="#fffce5" stop-opacity=".70"/>
+              <stop offset="32%"  stop-color="#ffe8a5" stop-opacity=".32"/>
+              <stop offset="62%"  stop-color="#f0a0c0" stop-opacity=".10"/>
+              <stop offset="100%" stop-color="#b080f0" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="moonFace" cx=".38" cy=".32" r=".72">
+              <stop offset="0%"   stop-color="#ffffff"/>
+              <stop offset="52%"  stop-color="#fffce8"/>
+              <stop offset="100%" stop-color="#ffe4a0"/>
+            </radialGradient>
+            <radialGradient id="orb1" cx=".5" cy=".5" r=".5">
+              <stop offset="0%"   stop-color="#ddd0ff" stop-opacity=".95"/>
+              <stop offset="55%"  stop-color="#9060f0" stop-opacity=".50"/>
+              <stop offset="100%" stop-color="#5020c0" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="orb2" cx=".5" cy=".5" r=".5">
+              <stop offset="0%"   stop-color="#ffd0ea" stop-opacity=".95"/>
+              <stop offset="55%"  stop-color="#f060a0" stop-opacity=".45"/>
+              <stop offset="100%" stop-color="#c02060" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="orb3" cx=".5" cy=".5" r=".5">
+              <stop offset="0%"   stop-color="#c0ffe8" stop-opacity=".90"/>
+              <stop offset="55%"  stop-color="#30d090" stop-opacity=".40"/>
+              <stop offset="100%" stop-color="#008060" stop-opacity="0"/>
+            </radialGradient>
+            <!-- フィルター -->
+            <filter id="fg" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="3.5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="moonF" x="-90%" y="-90%" width="280%" height="280%">
+              <feGaussianBlur stdDeviation="14" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <!-- アニメーション定義 -->
+            <style>
+              .tw{animation:tw var(--d,2.5s) ease-in-out infinite alternate var(--dl,0s)}
+              @keyframes tw{from{opacity:var(--a,.3)}to{opacity:var(--b,1)}}
+              .fl{animation:fl var(--fd,4s) ease-in-out infinite alternate var(--fdl,0s)}
+              @keyframes fl{from{transform:translateY(0)}to{transform:translateY(-11px)}}
+              .sh{animation:sh 10s linear infinite var(--sdl,2s);opacity:0}
+              @keyframes sh{
+                0%  {opacity:0;transform:translate(0,0)}
+                4%  {opacity:.9}
+                18% {opacity:0;transform:translate(210px,88px)}
+                100%{opacity:0;transform:translate(210px,88px)}
+              }
+            </style>
+          </defs>
+
+          <!-- 空 -->
+          <rect width="800" height="600" fill="url(#sky)"/>
+
+          <!-- 星雲・オーロラ -->
+          <ellipse cx="185" cy="245" rx="330" ry="165" fill="#e060b0" opacity=".055"/>
+          <ellipse cx="590" cy="285" rx="290" ry="145" fill="#7050c8" opacity=".085"/>
+          <ellipse cx="400" cy="185" rx="390" ry="105" fill="#38b898" opacity=".038"/>
+          <ellipse cx="115" cy="405" rx="195" ry="115" fill="#c05898" opacity=".048"/>
+
+          <!-- 背景の星（暗め） -->
+          <g opacity=".48" fill="#fff">
+            <circle cx="30"  cy="27"  r=".8"/><circle cx="63"  cy="51"  r=".7"/><circle cx="99"  cy="17"  r="1"/>
+            <circle cx="133" cy="69"  r=".8"/><circle cx="169" cy="37"  r=".9"/><circle cx="213" cy="54"  r=".7"/>
+            <circle cx="249" cy="27"  r="1"/> <circle cx="293" cy="77"  r=".8"/><circle cx="336" cy="41"  r=".7"/>
+            <circle cx="379" cy="64"  r=".9"/><circle cx="419" cy="27"  r=".8"/><circle cx="463" cy="87"  r=".7"/>
+            <circle cx="499" cy="49"  r="1"/> <circle cx="536" cy="21"  r=".8"/><circle cx="569" cy="74"  r=".7"/>
+            <circle cx="649" cy="17"  r=".9"/><circle cx="689" cy="61"  r=".8"/><circle cx="723" cy="37"  r=".7"/>
+            <circle cx="763" cy="79"  r="1"/> <circle cx="43"  cy="104" r=".7"/><circle cx="109" cy="129" r=".8"/>
+            <circle cx="159" cy="109" r=".7"/><circle cx="216" cy="154" r=".9"/><circle cx="263" cy="131" r=".7"/>
+            <circle cx="316" cy="167" r=".8"/><circle cx="369" cy="141" r=".7"/><circle cx="433" cy="177" r=".9"/>
+            <circle cx="479" cy="151" r=".7"/><circle cx="543" cy="169" r=".8"/><circle cx="659" cy="177" r=".7"/>
+            <circle cx="713" cy="149" r=".9"/><circle cx="773" cy="161" r=".7"/><circle cx="49"  cy="197" r=".8"/>
+            <circle cx="119" cy="217" r=".7"/><circle cx="179" cy="239" r=".8"/><circle cx="239" cy="194" r=".7"/>
+            <circle cx="299" cy="214" r=".9"/><circle cx="363" cy="231" r=".7"/><circle cx="443" cy="204" r=".8"/>
+            <circle cx="516" cy="221" r=".7"/><circle cx="569" cy="197" r=".9"/><circle cx="33"  cy="281" r=".7"/>
+            <circle cx="99"  cy="264" r=".8"/><circle cx="189" cy="294" r=".7"/><circle cx="246" cy="261" r=".9"/>
+            <circle cx="306" cy="291" r=".7"/>
+          </g>
+
+          <!-- 瞬く星（明るめ） -->
+          <g filter="url(#fg)">
+            <circle class="tw" style="--d:1.8s;--dl:.3s;--a:.4;--b:1"  cx="79"  cy="67"  r="1.7" fill="#fff"/>
+            <circle class="tw" style="--d:2.4s;--dl:.8s;--a:.3;--b:1"  cx="171" cy="43"  r="2"   fill="#ffe0f8"/>
+            <circle class="tw" style="--d:1.6s;--dl:1.2s;--a:.5;--b:1" cx="286" cy="87"  r="1.6" fill="#e0eeff"/>
+            <circle class="tw" style="--d:2.8s;--dl:.5s;--a:.4;--b:1"  cx="419" cy="55"  r="1.9" fill="#fff0e0"/>
+            <circle class="tw" style="--d:2s;--dl:1.6s;--a:.3;--b:1"   cx="485" cy="114" r="1.8" fill="#f0e0ff"/>
+            <circle class="tw" style="--d:3s;--dl:.2s;--a:.4;--b:.9"   cx="75"  cy="187" r="1.6" fill="#e0fff0"/>
+            <circle class="tw" style="--d:1.7s;--dl:.9s;--a:.3;--b:1"  cx="321" cy="181" r="1.5" fill="#fff"/>
+            <circle class="tw" style="--d:2.2s;--dl:1.4s;--a:.4;--b:1" cx="149" cy="127" r="1.7" fill="#fff0e8"/>
+            <circle class="tw" style="--d:1.9s;--dl:.6s;--a:.3;--b:1"  cx="503" cy="79"  r="1.9" fill="#e8e0ff"/>
+            <circle class="tw" style="--d:2.6s;--dl:1.8s;--a:.4;--b:.9"cx="223" cy="201" r="1.6" fill="#fff"/>
+          </g>
+
+          <!-- ✦ 星形スパークル -->
+          <g filter="url(#fg)">
+            <path class="tw" style="--d:2s;--dl:.6s;--a:.5;--b:1"
+              d="M160,112L162,118L168,120L162,122L160,128L158,122L152,120L158,118Z" fill="#ffe066"/>
+            <path class="tw" style="--d:2.8s;--dl:1.1s;--a:.4;--b:1"
+              d="M499,70L500.5,76L506,77.5L500.5,79L499,85L497.5,79L492,77.5L497.5,76Z" fill="#f7a8d0"/>
+            <path class="tw" style="--d:2.3s;--dl:.4s;--a:.3;--b:.9"
+              d="M353,192L354.5,198L360,199.5L354.5,201L353,207L351.5,201L346,199.5L351.5,198Z" fill="#a8f0e0"/>
+            <path class="tw" style="--d:1.9s;--dl:1.3s;--a:.5;--b:1"
+              d="M99,243L100.2,248L105,249.2L100.2,250.4L99,255.4L97.8,250.4L93,249.2L97.8,248Z" fill="#c9a8f5"/>
+            <path class="tw" style="--d:2.5s;--dl:.8s;--a:.4;--b:1"
+              d="M679,152L680.8,158L687,159.8L680.8,161.6L679,167.6L677.2,161.6L671,159.8L677.2,158Z" fill="#ffe066"/>
+          </g>
+
+          <!-- 月の光輪（大きく柔らかく） -->
+          <circle cx="620" cy="130" r="178" fill="url(#moonHalo)"/>
+
+          <!-- 月本体 -->
+          <circle cx="620" cy="130" r="90" fill="url(#moonFace)" filter="url(#moonF)"/>
+
+          <!-- 月面のクレーター -->
+          <circle cx="593" cy="109" r="19" fill="rgba(215,185,110,.22)"/>
+          <circle cx="642" cy="152" r="13" fill="rgba(215,185,110,.17)"/>
+          <circle cx="609" cy="163" r="9"  fill="rgba(215,185,110,.14)"/>
+          <circle cx="653" cy="107" r="7"  fill="rgba(215,185,110,.12)"/>
+          <circle cx="575" cy="148" r="5"  fill="rgba(215,185,110,.10)"/>
+
+          <!-- 流れ星 -->
+          <g class="sh" style="--sdl:1.5s" filter="url(#fg)">
+            <line x1="120" y1="58" x2="172" y2="83" stroke="white" stroke-width="1.4"/>
+            <line x1="120" y1="58" x2="155" y2="75" stroke="rgba(255,255,255,.38)" stroke-width="3.5"/>
+            <circle cx="120" cy="58" r="2.2" fill="white"/>
+          </g>
+          <g class="sh" style="--sdl:6.5s" filter="url(#fg)">
+            <line x1="430" y1="38" x2="472" y2="57" stroke="rgba(255,220,240,.9)" stroke-width="1.1"/>
+            <line x1="430" y1="38" x2="460" y2="52" stroke="rgba(255,200,230,.3)" stroke-width="3"/>
+            <circle cx="430" cy="38" r="1.8" fill="rgba(255,220,240,.9)"/>
+          </g>
+
+          <!-- 魔法のオーブ（浮遊） -->
+          <g class="fl" style="--fd:5.2s;--fdl:0s">
+            <circle cx="212" cy="342" r="24" fill="url(#orb1)"/>
+            <circle cx="212" cy="342" r="10" fill="#d0b8ff" opacity=".82"/>
+            <circle cx="208" cy="338" r="3.5" fill="white" opacity=".9"/>
+          </g>
+          <g class="fl" style="--fd:4.2s;--fdl:1.6s">
+            <circle cx="582" cy="322" r="17" fill="url(#orb2)"/>
+            <circle cx="582" cy="322" r="7"  fill="#ffb0cc" opacity=".82"/>
+            <circle cx="579" cy="319" r="2.5" fill="white" opacity=".9"/>
+          </g>
+          <g class="fl" style="--fd:6s;--fdl:.9s">
+            <circle cx="400" cy="398" r="13" fill="url(#orb3)" opacity=".78"/>
+            <circle cx="400" cy="398" r="5.5" fill="#b0ffe0" opacity=".75"/>
+            <circle cx="398" cy="396" r="2" fill="white" opacity=".85"/>
+          </g>
+          <g class="fl" style="--fd:4.8s;--fdl:2.5s">
+            <circle cx="720" cy="280" r="10" fill="url(#orb1)" opacity=".65"/>
+            <circle cx="720" cy="280" r="4"  fill="#c8a8ff" opacity=".72"/>
+            <circle cx="718" cy="278" r="1.5" fill="white" opacity=".8"/>
+          </g>
+
+          <!-- 浮遊するテキストスパークル -->
+          <g class="fl" style="--fd:3.5s;--fdl:0s" filter="url(#fg)">
+            <text x="143" y="190" font-size="16" fill="#ffe066" opacity=".9" font-family="serif">✦</text>
+          </g>
+          <g class="fl" style="--fd:4.8s;--fdl:1.3s" filter="url(#fg)">
+            <text x="494" y="247" font-size="12" fill="#f7a8d0" opacity=".85" font-family="serif">✧</text>
+          </g>
+          <g class="fl" style="--fd:3.9s;--fdl:2.1s" filter="url(#fg)">
+            <text x="83"  y="310" font-size="13" fill="#a8f0e0" opacity=".82" font-family="serif">⋆</text>
+          </g>
+          <g class="fl" style="--fd:5.3s;--fdl:.6s" filter="url(#fg)">
+            <text x="348" y="143" font-size="10" fill="#c9a8f5" opacity=".80" font-family="serif">✦</text>
+          </g>
+          <g class="fl" style="--fd:4.3s;--fdl:1.9s" filter="url(#fg)">
+            <text x="679" y="220" font-size="15" fill="#ffe066" opacity=".72" font-family="serif">✧</text>
+          </g>
+          <g class="fl" style="--fd:3.7s;--fdl:3s" filter="url(#fg)">
+            <text x="295" y="388" font-size="9"  fill="#f7a8d0" opacity=".70" font-family="serif">⋆</text>
+          </g>
+
+          <!-- 山のシルエット -->
+          <path d="M0,522 Q58,388 118,435 Q178,358 238,403
+                   Q298,328 358,372 Q418,298 478,346
+                   Q538,268 598,316 Q658,250 718,298
+                   Q758,266 800,283 L800,600 L0,600Z" fill="#070018"/>
+
+          <!-- 手前の丘 -->
+          <path d="M0,568 Q78,532 158,552 Q238,516 318,540
+                   Q398,508 478,534 Q558,506 638,526
+                   Q718,508 800,520 L800,600 L0,600Z" fill="#040010"/>
+
+          <!-- 木のシルエット -->
+          <g fill="#050014">
+            <path d="M36,542L32,490L24,500L36,456L48,500L40,490Z"/>
+            <path d="M68,556L65,514L59,522L68,496L77,522L71,514Z"/>
+            <path d="M16,560L13,527L8,533L16,512L24,533L19,527Z"/>
+            <path d="M763,537L759,485L751,495L763,451L775,495L767,485Z"/>
+            <path d="M731,550L728,508L722,516L731,490L740,516L734,508Z"/>
+            <path d="M783,554L780,521L775,527L783,506L791,527L786,521Z"/>
+          </g>
+
+          <!-- 地面のグロー・反射 -->
+          <ellipse cx="400" cy="592" rx="385" ry="32" fill="#7030e0" opacity=".055"/>
+          <ellipse cx="620" cy="577" rx="125" ry="20" fill="#ffe8a0" opacity=".048"/>
+          <ellipse cx="212" cy="582" rx="82"  ry="14" fill="#c070f0" opacity=".055"/>
+          <ellipse cx="582" cy="580" rx="72"  ry="12" fill="#ff78b0" opacity=".048"/>
+
+          <!-- オーブの地面反射 -->
+          <ellipse cx="212" cy="360" rx="30" ry="6" fill="#9060f0" opacity=".18"/>
+          <ellipse cx="582" cy="334" rx="20" ry="4" fill="#f060a0" opacity=".15"/>
+          <ellipse cx="400" cy="410" rx="18" ry="4" fill="#30d090" opacity=".14"/>
+
+          <!-- ウォーターマーク -->
+          <text x="15" y="590" font-size="10" fill="rgba(255,255,255,.17)"
+                font-family="Arial,sans-serif" letter-spacing="2">nanobanana2</text>
+        </svg>
+        <div class="zoom-hint">✦ クリックで拡大 ✦</div>
+      </div>
+
+      <!-- カード情報 -->
+      <div class="card-info">
+        <div class="card-title">✦ Creation #001 &mdash; Magical Night</div>
+        <div class="card-meta">nanobanana2 &nbsp;·&nbsp; AI Generated Artwork</div>
+        <div class="card-tags">
+          <span class="tag">nanobanana2</span>
+          <span class="tag">AI Art</span>
+          <span class="tag">Fantasy</span>
+          <span class="tag">Magical Night</span>
+          <span class="tag">Sparkle</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ライトボックス -->
+  <div id="lb" onclick="closeLb()">
+    <button id="lb-close" onclick="closeLb()">&#x2715;</button>
+    <div id="lb-inner" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <footer>
+    &copy; 2026 <em>nanobanana2 gallery</em> &nbsp;&middot;&nbsp; All artworks generated by AI
+  </footer>
+
+  <script>
+    function openLb() {
+      var wrap = document.getElementById('lb-inner');
+      var svg  = document.getElementById('art').cloneNode(true);
+      wrap.innerHTML = '';
+      wrap.appendChild(svg);
+      document.getElementById('lb').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLb() {
+      document.getElementById('lb').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeLb();
+    });
+  </script>
+</body>
+</html>
